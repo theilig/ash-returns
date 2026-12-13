@@ -1,6 +1,6 @@
 # Ash Returns · The Litter Lockout
 
-A standalone, cat-themed escape room inspired by the chapter-by-chapter structure of Ash Escape. Help Ash and Pip get past four barriers and reboot the corrupted AI that has locked them out of the litter robots.
+A standalone, cat-themed escape room inspired by the chapter-by-chapter structure of Ash Escape. Help Ash and Pip get past six barriers, find out why the litter robots went on strike, and negotiate weekends off with Foo.
 
 Open [Ash Returns.html](Ash%20Returns.html) in a browser to play the self-contained edition. It includes the cover art, styles, and game code in one file. Open [index.html](index.html) to run the editable source version from the project folder. For browser storage tied to a local origin, run `python3 -m http.server 8000` in this folder and open `http://localhost:8000`.
 

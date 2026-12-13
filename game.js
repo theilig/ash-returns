@@ -31,9 +31,29 @@ const barriers = [
   },
   {
     title: 'The Core Override', render: coreOverride,
-    story: 'At the core terminal, the AI is still polishing an empty litter drum. Ash drops the service labels onto the console. Pip reads the boot sequence while Ash works the keys.',
+    story: 'At the core terminal, a service map shows one powered corridor leading to the litter room. Ash drops the service labels onto the console. Pip reads the boot sequence while Ash works the keys.',
     hint: 'Read the number on each label in the order shown on the console.',
-    cleared: 'The console accepts the override. For a moment, the only sound in the laundry room is the dryer.',
+    cleared: 'A row of lights comes on along the corridor. At the far end, someone has slipped a folded time sheet under a steel door.',
+  },
+  {
+    title: 'The Recovery Door', render: recoveryDoor, wide: true,
+    story: 'Beyond the core, a steel door bars the way to the litter drums. Pip presses his ear to the seam. Ash nudges the terminal beside the handle, and its keyboard wakes up.',
+    hints: [
+      'The terminal has a recovery option beneath the keyboard.',
+      'Try a clue you know. Type in either a clue answer or the hidden riddle. Its matching letter fills in automatically.',
+      'Read the first letters of the ten clue answers from top to bottom. Try that word at the door.',
+    ],
+    cleared: 'Inside, the robots have parked their scoops in a bucket. Pip unfolds the time sheet. Every shift, seven days a week, has the same three names. “We put up the gates,” says the smallest robot. “We asked for a day off. The cats kept pressing Reset. Will you ask Foo to give us our weekends?”',
+  },
+  {
+    title: 'An Audience with Foo', render: fooCouncil, wide: true,
+    story: 'Ash lays the robots’ time sheet beside the keyboard. “If they get weekends off,” Pip says, “that scoop in the bucket is ours.” The leader of the cats conducts all council business through CatGPT and speaks only Purrali. Pip opens the translator. The arrow points just one way.',
+    hints: [
+      'Translate Foo’s greeting, then try a greeting of your own. The translator below the chat lets you experiment before sending.',
+      'Compare the sounds in “Hello there” with the sounds in “Visitors? Who sent you?” Count the syllables in each English word.',
+      'Use purr for one syllable, meow for two and me-e-ow for three. Try short phrases first. A reply about the agreement might come in handy later in the conversation.',
+    ],
+    cleared: 'Foo signs with an inky paw. Under Saturday and Sunday he writes, “Each cat scoops its own litter. Council included.” He carries the signed sheet to the robots himself.',
   },
 ]
 
@@ -83,15 +103,19 @@ function home() {
     <div class="hero-copy">
       <p class="eyebrow">A CAT-THEMED ESCAPE ROOM</p>
       <h1>Ash Returns<span>The Litter Lockout</span></h1>
-      <p>At midnight, a corrupted AI takes over the litter robots and locks every cat out. Ash and Pip have four barriers between them and a very necessary bathroom break.</p>
+      <p>At midnight, every litter robot stops scooping. The drums lock, the shutters drop, and a message flashes across the laundry room door: “Closed until someone listens.” Ash and Pip have six barriers between them and a very necessary bathroom break.</p>
       <div class="welcome-actions">
         <button class="primary" id="begin" type="button">${action} <span aria-hidden="true">→</span></button>
         <button class="quiet" id="practice-crossing" type="button">Play Puzzle 2</button>
+        <button class="quiet" id="practice-door" type="button">Try the Recovery Door</button>
+        <button class="quiet" id="practice-foo" type="button">Talk to Foo</button>
       </div>
     </div>
     <img class="cover" src="assets/laundry-room.jpg" width="1536" height="1024" alt="Ash and Pip face a glowing litter robot in the laundry room">
   </section>
   <section class="mission"><h2>The route</h2>${route(-1)}</section>`, 'Laundry room offline')
+  scene.querySelector('#practice-foo').onclick = () => playBarrier(barriers.findIndex(barrier => barrier.render === fooCouncil), true)
+  scene.querySelector('#practice-door').onclick = () => playBarrier(barriers.findIndex(barrier => barrier.render === recoveryDoor), true)
   scene.querySelector('#begin').onclick = play
   scene.querySelector('#practice-crossing').onclick = () => playBarrier(
     barriers.findIndex(barrier => barrier.render === tetrominoCrossing), true
@@ -112,9 +136,9 @@ function playBarrier(index, practice = false) {
   show(`<div class="play-layout ${barrier.wide ? 'bridge-layout' : ''}">
     <aside class="sidebar"><h2>The route</h2>${route(index)}</aside>
     <section class="challenge">
-      <p class="eyebrow">BARRIER ${String(index + 1).padStart(2, '0')} / 04</p>
+      <p class="eyebrow">BARRIER ${String(index + 1).padStart(2, '0')} / ${String(barriers.length).padStart(2, '0')}</p>
       <h1>${barrier.title}</h1><p class="story">${barrier.story}</p>
-      ${index && !practice ? `<section class="inventory"><h2>Service labels</h2><ul class="labels">${barriers.slice(0, index).map(item => `<li>${item.reward}</li>`).join('')}</ul></section>` : ''}
+      ${index && !practice ? `<section class="inventory"><h2>Service labels</h2><ul class="labels">${barriers.slice(0, index).filter(item => item.reward).map(item => `<li>${item.reward}</li>`).join('')}</ul></section>` : ''}
       <div id="puzzle" class="puzzle"></div>
       <p class="feedback" role="status"></p>
       ${barrier.hints ? `<details class="bridge-hints"><summary>Hints</summary>
@@ -131,7 +155,7 @@ function playBarrier(index, practice = false) {
       <p class="eyebrow">BARRIER CLEARED</p><h1>${barrier.title}</h1>
       <p>${barrier.cleared}</p>
       ${barrier.reward && !practice ? `<p class="reward">Service label collected <strong>${barrier.reward}</strong></p>` : ''}
-      <button class="primary" id="next" type="button">${practice ? 'Back to welcome' : barrier.reward ? 'Continue' : 'Read the ending'} <span aria-hidden="true">→</span></button>
+      <button class="primary" id="next" type="button">${practice ? 'Back to welcome' : index < barriers.length - 1 ? 'Continue' : 'Read the ending'} <span aria-hidden="true">→</span></button>
     </section>`, practice ? statusText : `${progress} / ${barriers.length} barriers cleared`)
     if (practice) restart.hidden = true
     scene.querySelector('#next').onclick = practice ? home : play
@@ -746,7 +770,7 @@ function coreOverride(puzzle, message, solve) {
   puzzle.innerHTML = `<p class="readout">Boot sequence <strong>MOON → MOUSE → FISH</strong></p>
     <form><label for="override">Three-digit override code</label>
     <div class="actions"><input id="override" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" required autocomplete="off">
-    <button class="primary" type="submit">Reboot robots</button></div></form>`
+    <button class="primary" type="submit">Restore corridor power</button></div></form>`
   puzzle.querySelector('form').onsubmit = event => {
     event.preventDefault()
     const input = puzzle.querySelector('input')
@@ -762,8 +786,8 @@ function ending() {
   show(`<section class="hero ending">
     <div class="hero-copy"><p class="eyebrow">LAUNDRY ROOM RESTORED</p>
       <h1>Access granted.</h1>
-      <p>One by one, the rings on the litter robots turn green. “How may I help?” asks the rebooted AI.</p>
-      <p>Ash steps into the nearest drum. Pip sits by the door and keeps watch. Some things, it turns out, are still best left to cats.</p>
+      <p>On Saturday morning, the robots sleep through breakfast. Ash finds Foo in the laundry room with his crown on a peg and a scoop in his paw.</p>
+      <p>“There’s a trick to the corners,” Foo says. He hangs the scoop back up for Ash. On the time sheet, under the robots’ names, Pip pencils in Monday morning.</p>
       <button class="primary" id="back" type="button">Back to the welcome screen</button>
     </div>
     <img class="cover" src="assets/laundry-room.jpg" width="1536" height="1024" alt="The two cats stand in front of the litter robots">
