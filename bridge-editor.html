@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ash Returns · Bridge Level Editor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead"><span class="brand"><span class="brand-icon" aria-hidden="true">✦</span> ASH RETURNS</span></header>
+    <main>
+      <section class="challenge" id="bridge-editor">
+        <h1>Bridge Level Editor</h1>
+        <p class="story">Side view. Gray stone forms the pillars and dark squares are air. Choose a shape, rotate it, then click or drag it onto the grid. Drag a placed piece to move it. Pillar fills a column from the selected square down. Cat adds weight to an exposed square. Erase removes a cat, piece, or pillar. An upright I needs one bearing square. Other pieces need two. Red marks pieces that lack support or would tip.</p>
+        <div class="puzzle crossing">
+          <div class="crossing-tools">
+            <div class="piece-tray" aria-label="Tetromino shapes"></div>
+            <div class="crossing-actions">
+              <button type="button" class="rotate-piece">Rotate</button>
+              <button type="button" data-tool="pillar">Pillar</button>
+              <button type="button" data-tool="cat">Cat</button>
+              <label for="cat-weight">Weight</label><input id="cat-weight" type="number" value="2" min="1" max="9" step="1" required>
+              <button type="button" data-tool="erase">Erase</button>
+            </div>
+          </div>
+          <div class="chasm-scroll"><div class="chasm-grid" role="group" aria-label="Bridge construction grid"></div></div>
+          <div class="crossing-controls">
+            <p class="editor-balance" role="status"></p>
+            <div class="crossing-actions">
+              <label for="bridge-examples">Starting layout</label>
+              <select id="bridge-examples">
+                <option value="puzzle">Puzzle 2 pillars</option>
+                <option value="angle">L + I · stepped bearings</option>
+                <option value="tee">O + T · raised overhang</option>
+              </select>
+              <button type="button" id="load-example">Load</button>
+              <button type="button" id="clear-editor" class="quiet">Clear board</button>
+            </div>
+          </div>
+          <p class="editor-feedback" role="status"></p>
+        </div>
+        <details class="layout-tools">
+          <summary>Export or load a layout</summary>
+          <p>Export a layout as JSON to keep or share. Paste it here to reopen it later.</p>
+          <label for="layout-json">Layout JSON</label>
+          <textarea id="layout-json" rows="7" spellcheck="false"></textarea>
+          <div class="crossing-actions">
+            <button type="button" id="export-layout">Export layout</button>
+            <button type="button" id="load-layout">Load layout</button>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+  <script src="bridge-physics.js"></script>
+  <script src="bridge-editor.js"></script>
+</body>
+</html>
