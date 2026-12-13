@@ -2,42 +2,30 @@
 
 const barriers = [
   {
-    title: 'The Pawprint Gate', reward: 'FISH 7', render: pawprintGate, wide: true,
+    title: 'The Pawprint Gate', render: pawprintGate, wide: true,
     story: 'Under the laundry room, Ash and Pip stop where the maintenance bridge crosses the drain. Beyond the last shutter, a motor hums.',
     hints: [
       'Look closely at what peeks through each shutter. The marks on the brass are written in several different scripts.',
-      'Each key names a place in a language used there. Identify the places from the writing and match them to the colors and shapes behind the shutters.',
       'Drag a key to each keyhole, or select a key and then its keyhole. Press the paw once every key is in place. After a failed check, you can swap two keys by moving one onto the other.',
-      'Look for blue-and-white stripes for Greece, red and blue curves for South Korea, a red cross for Georgia, a blue star for Israel, a red disk on white for Japan, blue over yellow for Ukraine, red above dark blue and white for Thailand, a gold star on a blue disk for Ethiopia, a red disk on green for Bangladesh, and red, blue and orange bands for Armenia.',
+      'Each key names a place in a language used there. Identify the places from the writing and match them to the colors and shapes behind the shutters.',
     ],
-    cleared: 'Ash and Pip cross the bridge. As Ash ducks under the last raised shutter, a service label peels off and sticks to his tail.',
+    cleared: 'Ash and Pip cross the bridge. Ash ducks under the last raised shutter, and Pip follows him along the drain.',
   },
   {
-    title: 'The Counterweight Crossing', reward: 'MOON 2', render: tetrominoCrossing, wide: true,
+    title: 'The Counterweight Crossing', render: tetrominoCrossing, wide: true,
     story: 'The bridge ends at a break in the drain. Pip eyes the scattered metal sections. Ash, who has never missed the sound of a treat bag, follows close behind.',
     hints: [
+      'Select a piece, then point at a pillar or another piece to rest it on top. Click to place it. Pip can only jump up and down one level.',
       'An upright I can stand on one supported square. Other pieces need two squares resting on stone or supported pieces.',
       'If a piece tips when Pip steps out, try putting a cat on the supported end first. Use Treat on that cat again to free it.',
-      'One possible span starts with an S on the low pillar so its upper step points toward the exit. Put a treat on its exposed lower step before placing the beam across its two upper squares.',
-      'Put another treat on the end of the beam closest to the starting ledge. Keep both cats in place while Pip crosses the beam.',
+      'One possible path starts with a supported S on the low pillar.',
+      'there are always more cat treats',
     ],
-    cleared: 'Pip hops onto the far ledge. Ash follows once the last crumb is gone. A service label hangs from the railing.',
-  },
-  {
-    title: 'The Dryer Duct', reward: 'MOUSE 9', render: dryerDuct,
-    story: 'The central shutter seals just as they reach it. Ash spots a loose dryer grille. Pip squeezes into the duct while Ash calls directions from a service map.',
-    hint: 'From the entrance, head right twice and follow the bend down. Farther in, the lower corridor loops up toward the exit.',
-    cleared: 'Pip drops out of the duct directly behind the shutter. A label flutters down after him.',
-  },
-  {
-    title: 'The Core Override', render: coreOverride,
-    story: 'At the core terminal, a service map shows one powered corridor leading to the litter room. Ash drops the service labels onto the console. Pip reads the boot sequence while Ash works the keys.',
-    hint: 'Read the number on each label in the order shown on the console.',
-    cleared: 'A row of lights comes on along the corridor. At the far end, someone has slipped a folded time sheet under a steel door.',
+    cleared: 'Pip hops onto the far ledge. Ash follows once the last crumb is gone. A steel door waits at the end of the passage.',
   },
   {
     title: 'The Recovery Door', render: recoveryDoor, wide: true,
-    story: 'Beyond the core, a steel door bars the way to the litter drums. Pip presses his ear to the seam. Ash nudges the terminal beside the handle, and its keyboard wakes up.',
+    story: 'Beyond the crossing, a steel door bars the way to the litter drums. Pip presses his ear to the seam. Ash nudges the terminal beside the handle, and its keyboard wakes up.',
     hints: [
       'The terminal has a recovery option beneath the keyboard.',
       'Try a clue you know. Type in either a clue answer or the hidden riddle. Its matching letter fills in automatically.',
@@ -46,8 +34,17 @@ const barriers = [
     cleared: 'Inside, the robots have parked their scoops in a bucket. Pip unfolds the time sheet. Every shift, seven days a week, has the same three names. “We put up the gates,” says the smallest robot. “We asked for a day off. The cats kept pressing Reset. Will you ask Foo to give us our weekends?”',
   },
   {
+    title: 'The Box Room', render: boxRoom, wide: true,
+    story: 'Sixteen boxes stand on four shelves across the passage to Foo’s chamber. Kittens peek out from beneath the lids. Their cardboard gate bears a notice: “Cats tell the truth. Empty boxes lie.” Pip studies the statements. Ash studies a particularly comfortable-looking box.',
+    hints: [
+      'Look for boxes that reference each other, or that both reference the same boxes.',
+      'Linked pairs to look at: B1 and C1; A3 and D3; A2 and B3.',
+    ],
+    cleared: 'Sixteen green lights blink together. The kittens cheer and roll their cardboard gate aside. The smallest robot hands Pip two scoops. “For the negotiations,” it says. Ash reluctantly leaves his box, and they set off for Foo’s council chamber.',
+  },
+  {
     title: 'An Audience with Foo', render: fooCouncil, wide: true,
-    story: 'Ash lays the robots’ time sheet beside the keyboard. “If they get weekends off,” Pip says, “that scoop in the bucket is ours.” The leader of the cats conducts all council business through CatGPT and speaks only Purrali. Pip opens the translator. The arrow points just one way.',
+    story: 'Ash lays the robots’ time sheet and two scoops beside the keyboard. “If they get weekends off,” Pip says, “those scoops are ours.” The leader of the cats conducts all council business through CatGPT and speaks only Purrali. Pip opens the translator. The arrow points just one way.',
     hints: [
       'Translate Foo’s greeting, then try a greeting of your own. The translator below the chat lets you experiment before sending.',
       'Compare the sounds in “Hello there” with the sounds in “Visitors? Who sent you?” Count the syllables in each English word.',
@@ -60,12 +57,17 @@ const barriers = [
 const scene = document.querySelector('#scene')
 const status = document.querySelector('#status')
 const restart = document.querySelector('#restart')
-const storageKey = 'ash-returns-progress-v2'
+const storageKey = 'ash-returns-progress-v3'
 let progress = 0
 try {
   const currentSave = localStorage.getItem(storageKey)
-  const previousSave = Number(localStorage.getItem('ash-returns-progress-v1'))
-  const saved = currentSave === null ? Math.min(previousSave, 1) : Number(currentSave)
+  const previousSave = localStorage.getItem('ash-returns-progress-v2')
+  // Only carry over the completed prefix of the reordered five-puzzle route.
+  const previousProgress = previousSave === null ? NaN : Number(previousSave)
+  const migrated = Number.isInteger(previousProgress) && previousProgress >= 0 && previousProgress <= 7
+    ? [0, 1, 2, 2, 2, 3, 3, 5][previousProgress]
+    : Math.min(Number(localStorage.getItem('ash-returns-progress-v1')), 1)
+  const saved = currentSave === null ? migrated : Number(currentSave)
   if (Number.isInteger(saved) && saved >= 0 && saved <= barriers.length) progress = saved
 } catch {
   // Play still works when browser storage is unavailable.
@@ -81,6 +83,7 @@ function saveProgress(value) {
 }
 
 function show(markup, state) {
+  document.onkeydown = null
   scene.innerHTML = markup
   status.textContent = state
   restart.hidden = progress === 0 && state === 'Laundry room offline'
@@ -103,23 +106,40 @@ function home() {
     <div class="hero-copy">
       <p class="eyebrow">A CAT-THEMED ESCAPE ROOM</p>
       <h1>Ash Returns<span>The Litter Lockout</span></h1>
-      <p>At midnight, every litter robot stops scooping. The drums lock, the shutters drop, and a message flashes across the laundry room door: “Closed until someone listens.” Ash and Pip have six barriers between them and a very necessary bathroom break.</p>
+      <p>At midnight, every litter robot stops scooping. The drums lock, the shutters drop, and a message flashes across the laundry room door: “Closed until someone listens.” Ash and Pip have five barriers between them and a very necessary bathroom break.</p>
       <div class="welcome-actions">
         <button class="primary" id="begin" type="button">${action} <span aria-hidden="true">→</span></button>
         <button class="quiet" id="practice-crossing" type="button">Play Puzzle 2</button>
         <button class="quiet" id="practice-door" type="button">Try the Recovery Door</button>
         <button class="quiet" id="practice-foo" type="button">Talk to Foo</button>
+        <button class="quiet" id="practice-boxes" type="button">Try the Box Room</button>
       </div>
     </div>
     <img class="cover" src="assets/laundry-room.jpg" width="1536" height="1024" alt="Ash and Pip face a glowing litter robot in the laundry room">
   </section>
   <section class="mission"><h2>The route</h2>${route(-1)}</section>`, 'Laundry room offline')
   scene.querySelector('#practice-foo').onclick = () => playBarrier(barriers.findIndex(barrier => barrier.render === fooCouncil), true)
+  scene.querySelector('#practice-boxes').onclick = () => playBarrier(barriers.findIndex(barrier => barrier.render === boxRoom), true)
   scene.querySelector('#practice-door').onclick = () => playBarrier(barriers.findIndex(barrier => barrier.render === recoveryDoor), true)
-  scene.querySelector('#begin').onclick = play
+  scene.querySelector('#begin').onclick = progress === 0 ? missionIntro : play
   scene.querySelector('#practice-crossing').onclick = () => playBarrier(
     barriers.findIndex(barrier => barrier.render === tetrominoCrossing), true
   )
+}
+
+function missionIntro() {
+  show(`<section class="interlude">
+    <p class="eyebrow">THE LITTER LOCKOUT</p>
+    <h1>The case of the missing robots</h1>
+    <p>It begins with a queue outside the laundry room. Every cat in the house needs to use a litter robot, and nobody is in a patient mood. Ash sits nearest the door. Pip paces behind him. Farther down the line, someone suggests the flowerpots. Everyone pretends not to have heard.</p>
+    <p>Usually, the robots welcome each cat with a little light and a freshly scooped tray. Tonight, their drums stay firmly shut. Ash waves a paw at the sensor. Pip presses the button. Nothing opens. Across all three displays, the same message appears: “Closed until someone listens.”</p>
+    <p>Foo, leader of the cats, sends instructions from his cushion: “Press Reset.” They press it once. They press it twice. The robots exchange three small beeps. Then the lights go out.</p>
+    <p>When Pip finds the light switch, the robots are gone. All three spaces along the wall are empty. A few grains of litter and a set of narrow wheel tracks lead behind the washing machine. There, a maintenance hatch hangs open. From somewhere below comes the faint hum of a motor, followed by the clang of a gate closing.</p>
+    <p>Ash peers into the hatch. Beyond it lie the old service passages: shutters, broken crossings, and doors that have not been opened in years. The robots have gone down there together. But why would they leave, and what were they trying to say?</p>
+    <p>The cats need help finding them. Join Ash and Pip, follow the trail beneath the laundry room, and find out what it will take to bring the litter robots home. The queue upstairs is getting longer.</p>
+    <button class="primary" id="follow-robots" type="button">Follow the trail <span aria-hidden="true">→</span></button>
+  </section>`, 'The robots are missing')
+  scene.querySelector('#follow-robots').onclick = play
 }
 
 function play() {
@@ -138,7 +158,6 @@ function playBarrier(index, practice = false) {
     <section class="challenge">
       <p class="eyebrow">BARRIER ${String(index + 1).padStart(2, '0')} / ${String(barriers.length).padStart(2, '0')}</p>
       <h1>${barrier.title}</h1><p class="story">${barrier.story}</p>
-      ${index && !practice ? `<section class="inventory"><h2>Service labels</h2><ul class="labels">${barriers.slice(0, index).filter(item => item.reward).map(item => `<li>${item.reward}</li>`).join('')}</ul></section>` : ''}
       <div id="puzzle" class="puzzle"></div>
       <p class="feedback" role="status"></p>
       ${barrier.hints ? `<details class="bridge-hints"><summary>Hints</summary>
@@ -154,13 +173,28 @@ function playBarrier(index, practice = false) {
     show(`<section class="interlude">
       <p class="eyebrow">BARRIER CLEARED</p><h1>${barrier.title}</h1>
       <p>${barrier.cleared}</p>
-      ${barrier.reward && !practice ? `<p class="reward">Service label collected <strong>${barrier.reward}</strong></p>` : ''}
       <button class="primary" id="next" type="button">${practice ? 'Back to welcome' : index < barriers.length - 1 ? 'Continue' : 'Read the ending'} <span aria-hidden="true">→</span></button>
     </section>`, practice ? statusText : `${progress} / ${barriers.length} barriers cleared`)
     if (practice) restart.hidden = true
-    scene.querySelector('#next').onclick = practice ? home : play
+    scene.querySelector('#next').onclick = practice ? home : barrier.render === recoveryDoor ? kittenBarricade : play
   }
   barrier.render(puzzle, message, solve)
+}
+
+function kittenBarricade() {
+  show(`<section class="interlude">
+    <p class="eyebrow">ON THE WAY TO AN AUDIENCE</p>
+    <h1>A small interruption</h1>
+    <p>With the robots’ time sheet tucked under one paw, Pip turns toward the council chamber. There is only one cat who can approve their request: His Most Exalted Fluffiness, Foo the Magnificent, High Supreme Ruler of All Catdom, Sovereign of the Seven Windowsills, Defender of the Heated Blanket, and Sole Proprietor of the Good Cushion.</p>
+    <p>“Foo,” says Ash.</p>
+    <p>“Yes,” says Pip. “But apparently we have to say the whole thing if he’s awake.”</p>
+    <p>They do not get far. While everyone was reading the time sheet, a committee of kittens has stacked sixteen boxes on four wheeled shelves in front of the litter robots. The resulting cardboard fortress blocks the passage completely. Ears pop up. Lids flap shut. A striped tail disappears into one box and, somehow, emerges from another.</p>
+    <p>“You can’t go through yet,” announces a kitten wearing a packing-tape crown. “We’re doing important box work.”</p>
+    <p>Each box has a statement written on its front. The kittens have invented a rule: a kitten belongs inside a box if its statement is true, and outside if it is false. Unfortunately, everyone keeps jumping in and out, changing which statements are true. The cardboard gate will only open when all sixteen boxes agree.</p>
+    <p>Pip looks back at the waiting robots. Ash is already halfway into a box. Before they can negotiate with the supreme ruler of catdom, they will have to negotiate with its smallest citizens.</p>
+    <button class="primary" id="meet-kittens" type="button">Sort out the boxes <span aria-hidden="true">→</span></button>
+  </section>`, `${progress} / ${barriers.length} barriers cleared`)
+  scene.querySelector('#meet-kittens').onclick = play
 }
 
 function pawprintGate(puzzle, message, solve) {
@@ -331,21 +365,37 @@ function pawprintGate(puzzle, message, solve) {
 }
 
 function tetrominoCrossing(puzzle, message, solve) {
-  const extraSkyRows = 5
-  const pillarTops = crossingPillarTops.map(top => top === null ? null : top + extraSkyRows)
+  let levelIndex = 0
+  const hints = scene.querySelector('.bridge-hints')
+  const mainHints = hints.innerHTML
+  function startLevel() {
+    const level = crossingLevels[levelIndex]
+    hints.innerHTML = level.hints ? `<summary>Hints</summary>${level.hints.map((hint, index) =>
+      `<details><summary>Hint ${index + 1}</summary><p>${hint}</p></details>`).join('')}` : mainHints
+    hints.open = false
+    message('')
+    renderCrossingLevel(puzzle, message, () => {
+      if (levelIndex === crossingLevels.length - 1) { solve(); return }
+      puzzle.onkeydown = null
+      levelIndex++
+      startLevel()
+      puzzle.querySelector('.piece-tray button').focus()
+    }, level, levelIndex)
+  }
+  startLevel()
+}
+
+function renderCrossingLevel(puzzle, message, solve, level, levelIndex) {
+  const extraSkyRows = level.skyRows
+  const pillarTops = level.pillarTops.map(top => top === null ? null : top + extraSkyRows)
   const width = pillarTops.length
   const height = 7 + extraSkyRows
   const ledgeRow = pillarTops[0]
   const exit = width - 1
   const coordinates = (x, y) => y * width + x
   const stone = (x, y) => pillarTops[x] != null && y >= pillarTops[x]
-  const pieces = [
-    { name: 'T', color: 'violet', shape: bridgeShapes.T },
-    { name: 'S', color: 'green', shape: bridgeShapes.S },
-    { name: 'I', color: 'copper', shape: bridgeShapes.I },
-    { name: 'L', color: 'blue', shape: bridgeShapes.L },
-    { name: 'O', color: 'brass', shape: bridgeShapes.O },
-  ]
+  const colors = { T: 'violet', S: 'green', I: 'copper', L: 'blue', O: 'brass' }
+  const pieces = level.pieces.map(name => ({ name, color: colors[name], shape: bridgeShapes[name] }))
   let pip = { x: 0, y: ledgeRow }
   const namedCats = ['Ash', 'Miso', 'Clover']
   let nextCatNumber = 1
@@ -355,26 +405,40 @@ function tetrominoCrossing(puzzle, message, solve) {
   let busy = false
   let ghost = []
   let ghostFits = true
+  let fallingPieces = []
+
+  const doorImage = `<svg viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M5 64V4h54v60H49V14H15v50Z" fill="currentColor"/>
+    <path d="M15 64V14h34v50Z" fill="#080f10"/>
+    <path d="M17 16 37 22v42H17Z" fill="#77634c" stroke="#c5ac85" stroke-width="2"/>
+    <circle cx="31" cy="44" r="2" fill="#ffe0a0"/>
+    <path d="M37 37h17m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="door-blocked-mark" d="m21 24 23 28m0-28L21 52" stroke="#ffaaa0" stroke-width="5"/>
+    <path d="M3 62h58" stroke="currentColor" stroke-width="4"/>
+  </svg>`
 
   puzzle.classList.add('crossing')
-  puzzle.innerHTML = `<div class="crossing-tools">
+  puzzle.innerHTML = `<div class="crossing-level-heading"><h2>${level.title}</h2><span>${levelIndex + 1} / ${crossingLevels.length}</span></div>
+  ${level.description ? `<p class="placement-help">${level.description}</p>` : ''}
+  <div class="crossing-tools">
     <div class="piece-tray" aria-label="Bridge pieces"></div>
     <div class="crossing-actions">
       <button type="button" class="rotate-piece">Rotate</button>
-      <button type="button" class="place-treat" aria-pressed="false">🍪 Treat</button>
+      <button type="button" class="place-treat" aria-pressed="false" ${level.treats ? '' : 'hidden'}>🍪 Treat</button>
       <button type="button" class="reset-crossing quiet">Reset bridge</button>
     </div>
   </div>
-  <p class="placement-help"><strong>Side view.</strong> Guide Pip from the left ledge to the gold star on the right. Gray stone supports the bridge. Dark space is open air.</p>
-  <p class="placement-help">Select a piece, then point at a pillar or another piece to rest it on top. Click to place it. With no tool selected, click an unloaded piece to return it to the tray. Esc puts down the current tool.</p>
-  <div class="chasm-scroll"><div class="chasm-grid" role="group" aria-label="Side view of the crossing" style="--columns: ${width}">
+  <div class="chasm-scroll"><div class="crossing-stage">
+  <span class="crossing-door entrance-door" role="img" aria-label="Entrance door" style="--floor-row: ${ledgeRow}">${doorImage}</span>
+  <div class="chasm-grid" role="group" aria-label="Side view of the crossing" style="--columns: ${width}">
     ${Array.from({ length: width * height }, (_, index) => `<button type="button" data-tile="${index}"></button>`).join('')}
     <span class="shape-overlay" aria-hidden="true"></span>
+  </div>
+  <span class="crossing-door exit-door" role="img" aria-label="Exit door" style="--floor-row: ${pillarTops[exit]}">${doorImage}</span>
   </div></div>
   <p class="placement-status" role="status"></p>
   <div class="crossing-controls">
-    <div class="directions"><button type="button" class="step-left">← Step left</button><button type="button" class="step-right">Step right →</button><button type="button" class="jump-back">Jump back</button></div>
-    <p>Pip crosses · Treat cats each weigh twice as much as Pip</p>
+    <div class="directions"><button type="button" class="step-left">← Step left</button><button type="button" class="step-right">Step right →</button></div>
   </div>`
   const board = puzzle.querySelector('.chasm-grid')
   const tiles = [...board.querySelectorAll('[data-tile]')]
@@ -384,7 +448,6 @@ function tetrominoCrossing(puzzle, message, solve) {
   const reset = puzzle.querySelector('.reset-crossing')
   const left = puzzle.querySelector('.step-left')
   const right = puzzle.querySelector('.step-right')
-  const jump = puzzle.querySelector('.jump-back')
   const at = index => ({ x: index % width, y: Math.floor(index / width) })
   const occupied = (except = null) => new Map(pieces.filter(piece => piece !== except)
     .flatMap(piece => (piece.cells ?? []).map(({ x, y }) => [coordinates(x, y), piece])))
@@ -409,9 +472,16 @@ function tetrominoCrossing(puzzle, message, solve) {
     })
   }
 
-  function drawBoard(falling = []) {
+  function drawBoard(falling = fallingPieces) {
     board.className = selected && !treating && !busy ? `chasm-grid piece-cursor ${selected.color}` : 'chasm-grid'
     const map = occupied()
+    const entranceBlocked = bridgeDoorIsBlocked(pieces, 0, ledgeRow)
+    const exitBlocked = bridgeDoorIsBlocked(pieces, exit, pillarTops[exit])
+    for (const [selector, name, blocked] of [['.entrance-door', 'Entrance', entranceBlocked], ['.exit-door', 'Exit', exitBlocked]]) {
+      const door = puzzle.querySelector(selector)
+      door.dataset.blocked = String(blocked)
+      door.setAttribute('aria-label', `${name} door${blocked ? ' blocked by a piece' : ', landing clear'}`)
+    }
     let verdict = treating ? 'Click exposed squares to add treats. Click a treated square again to call its cat away.' : ''
     let state = 'fits'
     const cursor = selected && !treating && !busy ? ghost : []
@@ -445,10 +515,17 @@ function tetrominoCrossing(puzzle, message, solve) {
       tile.className = rock ? 'chasm-stone' : piece ? `bridge-tile ${piece.color}` : ''
       if (rock && cell.y === pillarTops[cell.x]) tile.classList.add('ledge')
       if (cell.x === exit && cell.y === pillarTops[exit]) tile.classList.add('crossing-exit')
-      if (falling.includes(piece)) tile.classList.add('falling')
+      const doorway = cell.x === 0 && cell.y === ledgeRow - 1 ? 'Entrance'
+        : cell.x === exit && cell.y === pillarTops[exit] - 1 ? 'Exit' : null
+      const doorwayBlocked = doorway === 'Entrance' ? entranceBlocked : exitBlocked
+      if (doorway) {
+        tile.classList.add('doorway-space')
+        if (doorwayBlocked) tile.classList.add('doorway-blocked')
+      }
+      if (falling.includes(piece)) tile.classList.add('falling-source')
       if (treating && ghost.some(mark => standsOn(mark, cell))) tile.classList.add('bridge-ghost')
       tile.innerHTML = `${onPip ? '<span class="bridge-cat pip-cat" aria-hidden="true">🐱</span>' : ''}${counter ? `<span class="bridge-cat ash-cat" title="${counter.name}" aria-hidden="true">${counter.name === 'Ash' ? '🐈‍⬛' : '🐈'}<small>🍪</small></span>` : ''}`
-      tile.setAttribute('aria-label', `Row ${cell.y + 1}, column ${cell.x + 1}, ${rock ? 'stone' : piece?.name ?? 'empty'}${onPip ? ', Pip' : ''}${counter ? ', ' + counter.name : ''}`)
+      tile.setAttribute('aria-label', `Row ${cell.y + 1}, column ${cell.x + 1}, ${rock ? 'stone' : piece?.name ?? 'empty'}${onPip ? ', Pip' : ''}${counter ? ', ' + counter.name : ''}${doorway ? `, ${doorway} doorway${doorwayBlocked ? ' blocked' : ', keep clear'}` : ''}`)
     })
   }
 
@@ -488,7 +565,6 @@ function tetrominoCrossing(puzzle, message, solve) {
     reset.disabled = busy
     left.disabled = busy || pip.x === 0
     right.disabled = busy
-    jump.disabled = busy || (pip.x === 0 && pip.y === ledgeRow)
     drawBoard()
   }
 
@@ -537,27 +613,118 @@ function tetrominoCrossing(puzzle, message, solve) {
     update()
     let retreatFrom = null
     while (failed.length) {
-      if (failed.some(piece => piece.cells.some(cell => standsOn(cell, pip)))) {
+      const pivots = failed.map(piece => bridgeFallPivot(piece, pieces, pillarTops, [{ ...pip, weight: 1 }, ...counterweights]))
+      const riddenPiece = failed.find(piece => piece.cells.some(cell => standsOn(cell, pip)))
+      if (riddenPiece) {
         retreatFrom ??= pip
-        pip = startingLedge()
       }
       counterweights = counterweights.filter(cat => !failed.some(piece => piece.cells.some(cell => standsOn(cell, cat))))
+      fallingPieces = failed
       drawBoard(failed)
-      await new Promise(resolve => setTimeout(resolve, 430))
+      message('The bridge is tipping into the chasm…')
+      await animateFallingPieces(failed, pivots, riddenPiece)
       if (!puzzle.isConnected) return false
       failed.forEach(piece => { piece.cells = null })
+      fallingPieces = []
       if (retreatFrom) pip = startingLedge()
       failed = unstablePieces()
     }
     busy = false
     update()
     if (retreatFrom) {
-      animateReturn(retreatFrom)
       message('The bridge gave way. Pip jumped back to the starting ledge.')
     } else {
       message('The bridge lost its balance or support. Fallen pieces are back in the tray.')
     }
     return false
+  }
+
+  async function animateFallingPieces(failed, pivots, riddenPiece) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      await new Promise(resolve => setTimeout(resolve, 150))
+      if (riddenPiece) pip = startingLedge()
+      return
+    }
+    const layer = document.createElement('div')
+    layer.className = 'bridge-fall-layer'
+    layer.setAttribute('aria-hidden', 'true')
+    puzzle.append(layer)
+    try {
+      await Promise.all(failed.map(async (piece, index) => {
+        const rects = piece.cells.map(cell => tiles[coordinates(cell.x, cell.y)].getBoundingClientRect())
+        const minX = Math.min(...piece.cells.map(cell => cell.x))
+        const minY = Math.min(...piece.cells.map(cell => cell.y))
+        const left = Math.min(...rects.map(rect => rect.left))
+        const top = Math.min(...rects.map(rect => rect.top))
+        const width = Math.max(...rects.map(rect => rect.right)) - left
+        const height = Math.max(...rects.map(rect => rect.bottom)) - top
+        const tileSize = rects[0].width
+        const pivot = pivots[index]
+        const shape = document.createElement('div')
+        shape.className = `falling-bridge-piece ${piece.color}`
+        Object.assign(shape.style, {
+          left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`,
+          transformOrigin: `${(pivot.x - minX) * tileSize}px ${(pivot.y - minY) * tileSize}px`,
+        })
+        shape.innerHTML = rects.map(rect => `<i style="left:${rect.left - left}px;top:${rect.top - top}px;width:${rect.width}px;height:${rect.height}px"></i>`).join('')
+        layer.append(shape)
+        let rider
+        if (piece === riddenPiece) {
+          const original = tiles[coordinates(pip.x, pip.y)].querySelector('.pip-cat')
+          const catRect = original.getBoundingClientRect()
+          rider = document.createElement('span')
+          rider.className = 'falling-pip'
+          rider.textContent = '🐱'
+          Object.assign(rider.style, {
+            left: `${catRect.left - left}px`, top: `${catRect.top - top}px`,
+            fontSize: window.getComputedStyle(original).fontSize,
+          })
+          shape.append(rider)
+          rider.animate([
+            { transform: 'rotate(0deg)' }, { transform: 'rotate(-8deg)' },
+            { transform: 'rotate(8deg)' }, { transform: 'rotate(-8deg)' }, { transform: 'rotate(0deg)' },
+          ], { duration: 1100, easing: 'ease-in-out' })
+        }
+        const tilted = `translate(0, 0) rotate(${pivot.direction * 35}deg)`
+        await shape.animate([
+          { transform: 'translate(0, 0) rotate(0deg)' }, { transform: tilted },
+        ], { duration: 1100, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {})
+        if (!puzzle.isConnected) return
+
+        async function jumpClear() {
+          if (!rider) return
+          const from = rider.getBoundingClientRect()
+          const target = startingLedge()
+          const landing = tiles[coordinates(target.x, target.y)].getBoundingClientRect()
+          const fontSize = parseFloat(rider.style.fontSize)
+          layer.append(rider)
+          rider.className = 'jumping-pip'
+          Object.assign(rider.style, { left: `${from.left}px`, top: `${from.top}px` })
+          const dx = landing.left + (landing.width - fontSize) / 2 - from.left
+          const dy = landing.top + landing.height * .28 - fontSize - from.top
+          message('Pip jumps clear of the falling bridge!')
+          await rider.animate([
+            { transform: 'translate(0, 0)' },
+            { transform: `translate(${dx / 2}px, ${Math.min(0, dy) - tileSize}px)` },
+            { transform: `translate(${dx}px, ${dy}px)` },
+          ], { duration: 450, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {})
+          if (puzzle.isConnected) {
+            pip = target
+            drawBoard(failed)
+          }
+          rider.remove()
+        }
+        const drop = Math.max(window.innerHeight, window.innerHeight - top) + width + height + 100
+        const jump = jumpClear()
+        const fall = shape.animate([
+          { transform: tilted },
+          { transform: `translate(${pivot.direction * tileSize}px, ${drop}px) rotate(${pivot.direction * 140}deg)` },
+        ], { duration: 1100, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' })
+        await Promise.all([jump, fall.finished.catch(() => {})])
+      }))
+    } finally {
+      layer.remove()
+    }
   }
 
   function place(piece, cell) {
@@ -613,6 +780,10 @@ function tetrominoCrossing(puzzle, message, solve) {
     if (busy) return
     const x = pip.x + direction
     if (x < 0 || x >= width) return
+    if (x === exit && bridgeDoorIsBlocked(pieces, exit, pillarTops[exit])) {
+      message('The exit doorway is blocked. Move the piece above its landing.')
+      return
+    }
     const map = occupied()
     const y = surface(map, x)
     if (y === undefined || y > pip.y + 1 || (stone(x, y) && y > ledgeRow)) {
@@ -692,23 +863,23 @@ function tetrominoCrossing(puzzle, message, solve) {
     event.dataTransfer.effectAllowed = 'copy'
   }
   treat.ondragend = () => { ghost = []; update() }
-  jump.onclick = () => void jumpBack()
   left.onclick = () => void step(-1)
   right.onclick = () => void step(1)
-  puzzle.onkeydown = event => {
+  document.onkeydown = event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      void step(event.key === 'ArrowLeft' ? -1 : 1)
+      return
+    }
     if (event.key !== 'Escape' || busy) return
     selected = null
     treating = false
     ghost = []
     update()
   }
-  board.onkeydown = event => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-    event.preventDefault()
-    void step(event.key === 'ArrowLeft' ? -1 : 1)
-  }
   reset.onclick = () => {
-    pieces.forEach(piece => { piece.cells = null })
+    if (busy) return
+    pieces.forEach(piece => { piece.cells = null; piece.shape = bridgeShapes[piece.name] })
     pip = { x: 0, y: ledgeRow }
     counterweights = []
     nextCatNumber = 1
@@ -720,66 +891,6 @@ function tetrominoCrossing(puzzle, message, solve) {
   }
 
   update()
-}
-
-function dryerDuct(puzzle, message, solve) {
-  const map = ['S..##', '##.#E', '...#.', '.#...', '...##']
-  let row = 0
-  let column = 0
-  const moves = { up: [-1, 0], left: [0, -1], down: [1, 0], right: [0, 1] }
-  puzzle.innerHTML = `<p>Guide Pip from the intake to the exit. Use the direction buttons or focus the duct map and use the arrow keys.</p>
-    <div class="duct" role="group" aria-label="Duct map" tabindex="0"></div>
-    <div class="directions">${Object.keys(moves).map(direction => `<button type="button" data-move="${direction}">${direction}</button>`).join('')}</div>`
-  const duct = puzzle.querySelector('.duct')
-  function update() {
-    const description = map.map(line => [...line].map(cell =>
-      ({ S: 'intake', E: 'exit', '#': 'wall', '.': 'open' })[cell]).join(', ')).join('. ')
-    duct.setAttribute('aria-label', `Duct map by row. ${description}.`)
-    duct.innerHTML = map.map((line, y) => [...line].map((cell, x) => {
-      const pip = y === row && x === column
-      return `<span aria-hidden="true" class="${cell === '#' ? 'wall' : ''} ${pip ? 'pip' : ''}">${pip ? 'Pip' : cell === 'E' ? 'Exit' : cell === 'S' ? 'In' : ''}</span>`
-    }).join('')).join('')
-    message(`Pip is at row ${row + 1}, column ${column + 1}.`)
-  }
-  function move(direction) {
-    const [dy, dx] = moves[direction]
-    const target = map[row + dy]?.[column + dx]
-    if (!target || target === '#') {
-      message(`Wall ahead. Pip is at row ${row + 1}, column ${column + 1}.`)
-      return
-    }
-    row += dy
-    column += dx
-    if (target === 'E') solve()
-    else update()
-  }
-  puzzle.querySelectorAll('[data-move]').forEach(button => {
-    button.onclick = () => move(button.dataset.move)
-  })
-  puzzle.addEventListener('keydown', event => {
-    if (!event.key.startsWith('Arrow')) return
-    const direction = event.key.slice(5).toLowerCase()
-    if (!Object.hasOwn(moves, direction)) return
-    event.preventDefault()
-    move(direction)
-  })
-  update()
-}
-
-function coreOverride(puzzle, message, solve) {
-  puzzle.innerHTML = `<p class="readout">Boot sequence <strong>MOON → MOUSE → FISH</strong></p>
-    <form><label for="override">Three-digit override code</label>
-    <div class="actions"><input id="override" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" required autocomplete="off">
-    <button class="primary" type="submit">Restore corridor power</button></div></form>`
-  puzzle.querySelector('form').onsubmit = event => {
-    event.preventDefault()
-    const input = puzzle.querySelector('input')
-    if (input.value === '297') solve()
-    else {
-      message('Code rejected. Check the boot sequence and your service labels.')
-      input.select()
-    }
-  }
 }
 
 function ending() {

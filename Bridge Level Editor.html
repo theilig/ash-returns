@@ -63,15 +63,11 @@ footer { min-height: 58px; border-top: 1px solid var(--line); color: var(--muted
 .sidebar, .challenge, .interlude { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; }
 .sidebar { padding: 20px; }
 .sidebar .route { grid-template-columns: 1fr; }
-.inventory { margin-top: 20px; }
-.labels { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.labels li, .reward strong { background: #2c3c32; color: var(--green); border: 1px solid #42604f; padding: 5px 8px; border-radius: 5px; font: 700 .8rem ui-monospace, monospace; }
 .challenge, .interlude { padding: clamp(20px, 4vw, 48px); }
 .challenge h1, .interlude h1 { font-size: clamp(2.3rem, 5vw, 4.4rem); }
 .puzzle { margin-top: 26px; border: 1px solid var(--line); border-radius: 12px; background: #121d1b; padding: clamp(14px, 3vw, 24px); }
 .puzzle > p:first-child { margin-bottom: 16px; }
 .clues { margin: 0 0 16px; padding-left: 20px; }
-.readout { background: #1f3028; color: var(--green); padding: 12px; border-radius: 6px; margin: 0 0 16px; font: .9rem/1.5 ui-monospace, monospace; }
 .keys, .actions, .directions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .actions, .directions { margin-top: 14px; }
 .keys button, .directions button, .sensors button, input { background: #263734; border: 1px solid #526761; border-radius: 6px; padding: 8px 12px; min-height: 44px; }
@@ -81,10 +77,6 @@ footer { min-height: 58px; border-top: 1px solid var(--line); color: var(--muted
 .sensors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(250px, 100%); margin-bottom: 16px; }
 .sensors button { aspect-ratio: 1.25; }
 .sensors button[aria-pressed="true"] { background: #875323; border-color: #ffc174; color: white; }
-.duct { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; width: min(340px, 100%); }
-.duct span { min-height: 32px; aspect-ratio: 1.5; display: grid; place-items: center; border-radius: 4px; background: #2c4139; color: var(--green); }
-.duct .wall { background: #101714; border: 1px solid #3c4d45; }
-.duct .pip { background: var(--amber); color: #241a11; font-weight: 750; }
 input { width: 120px; letter-spacing: .24em; }
 .quiet, summary { color: var(--muted); }
 .quiet { min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
@@ -94,7 +86,6 @@ details { border-top: 1px solid var(--line); padding-top: 12px; }
 details p { padding-top: 8px; color: var(--muted); }
 summary { cursor: pointer; }
 .interlude { max-width: 780px; margin-inline: auto; }
-.reward strong { display: inline-block; margin-left: .5em; }
 
 @media (max-width: 850px) {
   .shell { width: calc(100% - 36px); }
@@ -271,6 +262,17 @@ summary { cursor: pointer; }
 .crossing .green { --beam: #849e59; }
 .crossing .brass { --beam: #d0a651; }
 .chasm-scroll { overflow-x: auto; padding-top: 26px; }
+.crossing-stage { --tile: clamp(27px, 4.1vw, 53px); position: relative; width: max-content; margin-inline: auto; padding-inline: var(--tile); }
+.crossing-stage .chasm-grid { --tile: inherit; }
+.crossing-door { position: absolute; top: calc((var(--floor-row) - 1) * var(--tile) + 1px); width: var(--tile); height: var(--tile); color: #d5bd8e; pointer-events: none; }
+.entrance-door { left: 0; }
+.exit-door { right: 0; color: var(--amber); }
+.crossing-door svg { display: block; width: 100%; height: 100%; }
+.door-blocked-mark { display: none; }
+.crossing-door[data-blocked="true"] { color: #e58f83; }
+.crossing-door[data-blocked="true"] .door-blocked-mark { display: block; }
+.chasm-grid > .doorway-space { outline: 2px dashed #e6c38b; outline-offset: -4px; }
+.chasm-grid > .doorway-blocked { outline-color: #ffaaa0; }
 .chasm-grid {
   --tile: clamp(27px, 4.1vw, 53px);
   display: grid;
@@ -285,7 +287,6 @@ summary { cursor: pointer; }
 .chasm-grid > .chasm-stone { background: linear-gradient(135deg, #4e5550, #303b38 65%); border-color: #8f9a872b; }
 .chasm-grid > .ledge { border-top: 3px solid #b2b69d; }
 .chasm-grid > .crossing-exit { border-top-color: var(--amber); }
-.crossing-exit::after { content: "✦"; color: var(--amber); }
 .chasm-grid > .bridge-tile { background: linear-gradient(145deg, #fff3, transparent 55%), var(--beam); border-color: #17191999; box-shadow: inset 0 2px #fff3; }
 .chasm-grid > .bridge-ghost { outline: 2px dashed var(--amber); outline-offset: -3px; }
 .bridge-cat { position: absolute; bottom: 72%; left: 50%; translate: -50% 0; z-index: 3; font-size: clamp(18px, 3vw, 31px); line-height: 1; pointer-events: none; filter: drop-shadow(0 3px 2px #111); }
@@ -293,12 +294,13 @@ summary { cursor: pointer; }
 .ash-cat small { position: absolute; bottom: 0; left: 80%; font-size: .46em; }
 .pip-cat:has(+ .ash-cat) { left: 28%; }
 .pip-cat + .ash-cat { left: 73%; }
-.chasm-grid .falling { z-index: 2; animation: chasm-drop 420ms ease-in forwards; }
-@keyframes chasm-drop { to { transform: translate(6px, 65px) rotate(15deg); opacity: 0; } }
-.crossing-controls p { color: var(--muted); font-size: .82rem; }
-@media (prefers-reduced-motion: reduce) {
-  .chasm-grid .falling { animation: none; opacity: .25; }
-}
+.chasm-grid .falling-source { visibility: hidden; }
+.bridge-fall-layer { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+.falling-bridge-piece { position: absolute; will-change: transform; }
+.falling-pip, .jumping-pip { position: absolute; display: block; z-index: 2; line-height: 1; transform-origin: center bottom; filter: drop-shadow(0 3px 2px #111); }
+.falling-bridge-piece i { position: absolute; background: linear-gradient(145deg, #fff3, transparent 55%), var(--beam); border: 1px solid #17191999; box-shadow: inset 0 2px #fff3; }
+.crossing-level-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.crossing-level-heading span { color: var(--muted); font: .8rem ui-monospace, monospace; }
 
 .crossing .rust { --beam: #be6d67; }
 .chasm-grid > .editor-unstable { background: #a83439; box-shadow: inset 0 0 0 2px #ff9691; }
@@ -364,6 +366,7 @@ summary { cursor: pointer; }
 .riddle-lines { padding: 1rem; background: #0e1915; border: 1px solid #44594c; border-radius: 6px; }
 .ac-word { display: inline-flex; gap: 2px; align-items: end; }
 .ac-box { display: inline-grid; position: relative; width: 1.55rem; height: 2rem; text-align: center; background: #263a32; border: 1px solid #53695d; border-radius: 3px; }
+.answer-line .ac-word:first-child .ac-box:first-child { width: 2rem; border-radius: 50%; }
 .ac-box input, .ac-given { font: bold 1rem/1 ui-monospace, monospace; padding: 0; }
 .ac-box input { width: 100%; min-height: 0; background: transparent; border: 0; letter-spacing: 0; text-align: center; }
 .ac-given { align-content: center; background: #423829; border-color: #68583f; color: var(--amber); }
@@ -392,9 +395,62 @@ summary { cursor: pointer; }
 .cat-choices { display: flex; gap: .4rem; margin-block: .5rem; }
 .cat-choices button { padding: .4rem .8rem; border: 1px solid var(--line); border-radius: .4rem; background: #293d32; }
 .foo-experiment input { width: 12rem; letter-spacing: normal; }
-.cat-draft:empty { display: none; }
-.cat-draft { margin-bottom: .5rem; font-family: ui-monospace, monospace; }
+.cat-draft { min-height: 1lh; margin-bottom: .5rem; font-family: ui-monospace, monospace; }
 .council-chat button:disabled, .council-translator button:disabled { opacity: .55; cursor: default; }
+
+/* Four shelves stay four columns wide, including on small screens. */
+.box-room { background: #101a18; }
+.box-instructions { max-width: 78ch; color: var(--muted); }
+.box-instructions strong { color: #f8f1e3; }
+.box-instructions p + p { margin-top: 8px; }
+.box-legend { display: flex; gap: 22px; margin-top: 12px; font-size: .85rem; font-weight: 700; }
+.box-match { color: #b1e6bc; }
+.box-mismatch { color: #ffb4a5; }
+.box-scroll-note { display: none; color: var(--muted); font-size: .8rem; margin-top: 12px; }
+.box-shelf-scroll { overflow-x: auto; margin-top: 18px; padding: 6px; border-radius: 8px; }
+.box-shelves { min-width: 640px; padding: 4px 12px 0; border-inline: 9px solid #49392c; background: #0b1311; }
+.box-shelf { padding-top: 8px; border-bottom: 12px solid #745237; box-shadow: 0 5px 0 #38291e; margin-bottom: 10px; }
+.box-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.logic-box-card { display: flex; flex-direction: column; position: relative; min-width: 0; }
+.logic-box-card .logic-box { flex: 1; }
+.logic-box[aria-disabled="true"] { cursor: default; }
+.box-lock { position: absolute; top: 44px; left: calc(50% + 28px); width: 36px; height: 44px; display: grid; place-items: center; padding: 0; background: transparent; border: 0; border-radius: 6px; color: #cebea6; font-size: 1rem; line-height: 1; }
+.box-lock:hover { background: #403728; color: var(--amber); }
+.box-lock[aria-pressed="true"] { background: #4b3a22; color: var(--amber); }
+.box-reset:disabled { opacity: .5; cursor: default; }
+.logic-box { display: flex; flex-direction: column; align-items: stretch; position: relative; min-width: 0; padding: 10px 12px; text-align: left; color: #f7ead7; background: linear-gradient(145deg, #3e3225, #28251d); border: 1px solid #897150; border-radius: 8px 8px 2px 2px; }
+.logic-box:hover { border-color: var(--amber); background: #403728; }
+.logic-box[aria-disabled="true"], .logic-box[aria-disabled="true"]:hover { background: #343a3b; border-color: #858f92; color: #d5dbdd; }
+.logic-box[aria-disabled="true"] .box-picture { filter: grayscale(1); opacity: .65; }
+.logic-box[aria-disabled="true"] .box-statement { color: #b8c0c3; }
+.logic-box-card .box-lock[aria-pressed="true"] { background: #535e62; color: #f3f6f7; box-shadow: inset 0 0 0 1px #98a5ab; }
+.box-topline { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.box-topline > strong { font: 800 .95rem ui-monospace, monospace; }
+.box-signal { font: 700 .66rem system-ui, sans-serif; white-space: nowrap; padding: 3px 6px; border-radius: 20px; }
+.logic-box[data-matches="true"] .box-signal { background: #1e422d; color: #b1e6bc; }
+.logic-box[data-matches="false"] .box-signal { background: #542a27; color: #ffb4a5; }
+.box-picture { position: relative; display: block; width: 96px; height: 64px; margin: 2px auto 0; transform: translateX(-20px); }
+.box-front { position: absolute; bottom: 0; left: 10px; right: 10px; height: 33px; background: linear-gradient(100deg, #bd8951 48%, #a77642 49%); border: 1px solid #e2b477; border-radius: 2px 2px 5px 5px; box-shadow: 0 3px 7px #0005; }
+.box-front::after { content: ''; position: absolute; height: 100%; width: 12px; top: 0; left: calc(50% - 6px); background: #eed3a366; }
+.box-lid { position: absolute; z-index: 2; left: 7px; right: 7px; bottom: 30px; height: 9px; background: #e0b17a; border: 1px solid #f5cc94; transform-origin: left bottom; transition: transform 180ms ease; }
+.box-cat { position: absolute; z-index: 1; bottom: 22px; left: 26px; font-size: 36px; line-height: 1; opacity: 0; transform: translateY(18px) scale(.7); transition: transform 180ms ease, opacity 140ms ease; }
+.logic-box[aria-pressed="true"] .box-lid { transform: rotate(-28deg) translate(-7px, -1px); z-index: 0; }
+.logic-box[aria-pressed="true"] .box-cat { opacity: 1; transform: translateY(0) scale(1); }
+.logic-box[aria-pressed="true"] .box-front::after { display: none; }
+.box-statement { display: block; flex: 1; margin-top: 6px; font-size: .86rem; line-height: 1.4; }
+.box-controls { margin-top: 18px; }
+.box-tally { font-weight: 750; color: var(--green); }
+.box-controls .actions { gap: 12px 22px; }
+.box-finish:disabled { background: #29362e; border-color: #4e6254; color: #b9c6bd; cursor: default; }
+@media (max-width: 800px) {
+  .box-scroll-note { display: block; }
+  .box-room { padding: 14px 8px; }
+  .box-row { gap: 8px; }
+  .logic-box { padding: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .box-cat, .box-lid { transition: none; }
+}
 </style>
 </head>
 <body>
@@ -449,6 +505,25 @@ summary { cursor: pointer; }
 
 const bridgePieceWeight = .01
 const crossingPillarTops = Object.freeze([2, 2, 2, 5, 5, null, null, null, 1, 1])
+const crossingLevels = [
+  {
+    title: 'Level 1 · Across the gap',
+    pillarTops: [2, 2, null, null, 2, 2], skyRows: 2, pieces: ['I'], treats: false,
+    description: '',
+    hints: ['Select the I, then place it across the gap with one end resting on each side.'],
+  },
+  {
+    title: 'Level 2 · A balancing act',
+    pillarTops: [2, 2, 2, null, null, 1, 1], skyRows: 2, pieces: ['I'], treats: true,
+    description: '',
+    hints: ['Try the beam with two squares resting on the near side.', 'A treat can persuade a cat to stay on the supported end.'],
+  },
+  {
+    title: 'Level 3 · The crossing', pillarTops: crossingPillarTops, skyRows: 5,
+    pieces: ['T', 'S', 'I', 'L', 'O'], treats: true,
+    description: 'Guide Pip from the left door to the right door.',
+  },
+]
 const bridgeShapes = {
   I: [[0, 0], [1, 0], [2, 0], [3, 0]],
   L: [[0, 0], [0, 1], [0, 2], [1, 2]],
@@ -457,6 +532,33 @@ const bridgeShapes = {
   S: [[1, 0], [2, 0], [0, 1], [1, 1]],
   Z: [[0, 0], [1, 0], [1, 1], [2, 1]],
   O: [[0, 0], [1, 0], [0, 1], [1, 1]],
+}
+
+function bridgeDoorIsBlocked(pieces, column, floorRow) {
+  return pieces.some(piece => piece.cells?.some(cell => cell.x === column && cell.y < floorRow))
+}
+
+function bridgeFallPivot(piece, pieces, pillarTops, weights) {
+  const otherCells = new Set(pieces.filter(other => other !== piece).flatMap(other =>
+    (other.cells ?? []).map(cell => `${cell.x},${cell.y}`)))
+  const contacts = piece.cells.filter(cell =>
+    (pillarTops[cell.x] != null && cell.y + 1 >= pillarTops[cell.x]) || otherCells.has(`${cell.x},${cell.y + 1}`))
+    .sort((a, b) => a.x - b.x)
+  const ownCenter = piece.cells.reduce((sum, cell) => sum + cell.x + .5, 0) / piece.cells.length
+  const loads = weights.filter(weight => piece.cells.some(cell => cell.x === weight.x && cell.y === weight.y))
+  const center = (ownCenter * bridgePieceWeight + loads.reduce((sum, weight) => sum + (weight.x + .5) * weight.weight, 0))
+    / (bridgePieceWeight + loads.reduce((sum, weight) => sum + weight.weight, 0))
+  const chasm = pillarTops.map((top, x) => top === null ? x + .5 : null).filter(x => x !== null)
+  const gapCenter = chasm.length ? chasm.reduce((a, b) => a + b, 0) / chasm.length : pillarTops.length / 2
+  const first = contacts[0]
+  const last = contacts.at(-1)
+  const direction = first && center < first.x ? -1 : last && center > last.x + 1 ? 1 : gapCenter < ownCenter ? -1 : 1
+  const pivot = direction < 0 ? first : last
+  return {
+    direction,
+    x: pivot ? pivot.x + (direction > 0 ? 1 : 0) : ownCenter,
+    y: pivot ? pivot.y + 1 : Math.max(...piece.cells.map(cell => cell.y)) + 1,
+  }
 }
 
 function rotateBridgeShape(shape) {

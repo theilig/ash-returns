@@ -2,6 +2,25 @@
 
 const bridgePieceWeight = .01
 const crossingPillarTops = Object.freeze([2, 2, 2, 5, 5, null, null, null, 1, 1])
+const crossingLevels = [
+  {
+    title: 'Level 1 · Across the gap',
+    pillarTops: [2, 2, null, null, 2, 2], skyRows: 2, pieces: ['I'], treats: false,
+    description: '',
+    hints: ['Select the I, then place it across the gap with one end resting on each side.'],
+  },
+  {
+    title: 'Level 2 · A balancing act',
+    pillarTops: [2, 2, 2, null, null, 1, 1], skyRows: 2, pieces: ['I'], treats: true,
+    description: '',
+    hints: ['Try the beam with two squares resting on the near side.', 'A treat can persuade a cat to stay on the supported end.'],
+  },
+  {
+    title: 'Level 3 · The crossing', pillarTops: crossingPillarTops, skyRows: 5,
+    pieces: ['T', 'S', 'I', 'L', 'O'], treats: true,
+    description: 'Guide Pip from the left door to the right door.',
+  },
+]
 const bridgeShapes = {
   I: [[0, 0], [1, 0], [2, 0], [3, 0]],
   L: [[0, 0], [0, 1], [0, 2], [1, 2]],
@@ -10,6 +29,33 @@ const bridgeShapes = {
   S: [[1, 0], [2, 0], [0, 1], [1, 1]],
   Z: [[0, 0], [1, 0], [1, 1], [2, 1]],
   O: [[0, 0], [1, 0], [0, 1], [1, 1]],
+}
+
+function bridgeDoorIsBlocked(pieces, column, floorRow) {
+  return pieces.some(piece => piece.cells?.some(cell => cell.x === column && cell.y < floorRow))
+}
+
+function bridgeFallPivot(piece, pieces, pillarTops, weights) {
+  const otherCells = new Set(pieces.filter(other => other !== piece).flatMap(other =>
+    (other.cells ?? []).map(cell => `${cell.x},${cell.y}`)))
+  const contacts = piece.cells.filter(cell =>
+    (pillarTops[cell.x] != null && cell.y + 1 >= pillarTops[cell.x]) || otherCells.has(`${cell.x},${cell.y + 1}`))
+    .sort((a, b) => a.x - b.x)
+  const ownCenter = piece.cells.reduce((sum, cell) => sum + cell.x + .5, 0) / piece.cells.length
+  const loads = weights.filter(weight => piece.cells.some(cell => cell.x === weight.x && cell.y === weight.y))
+  const center = (ownCenter * bridgePieceWeight + loads.reduce((sum, weight) => sum + (weight.x + .5) * weight.weight, 0))
+    / (bridgePieceWeight + loads.reduce((sum, weight) => sum + weight.weight, 0))
+  const chasm = pillarTops.map((top, x) => top === null ? x + .5 : null).filter(x => x !== null)
+  const gapCenter = chasm.length ? chasm.reduce((a, b) => a + b, 0) / chasm.length : pillarTops.length / 2
+  const first = contacts[0]
+  const last = contacts.at(-1)
+  const direction = first && center < first.x ? -1 : last && center > last.x + 1 ? 1 : gapCenter < ownCenter ? -1 : 1
+  const pivot = direction < 0 ? first : last
+  return {
+    direction,
+    x: pivot ? pivot.x + (direction > 0 ? 1 : 0) : ownCenter,
+    y: pivot ? pivot.y + 1 : Math.max(...piece.cells.map(cell => cell.y)) + 1,
+  }
 }
 
 function rotateBridgeShape(shape) {

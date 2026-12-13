@@ -9,59 +9,78 @@ const fooDialogue = [
   ['I could give them Sunday. Would one day off do?', '1111211111', 'Both weekend days.', '121'],
   ['And who picks up the scoop while the robots sleep in?', '11111111211', 'We cats will.', '111'],
   ['My council has six cats and one tray. Whose job is that tray?', '1211111111111', 'Each cat cleans its litter.', '11112'],
-  ['Now, about my own tray. Who takes my Saturday shift?', '1211111131', 'Your Majesty does.', '131'],
+  ['Now, about my own tray. Who takes my Saturday shift?', '1211111131', 'You scoop it yourself.', '1112'],
   ['Fine. I can hold a scoop. When do the robots take over again?', '1111111112122', 'Monday morning.', '22'],
   ['Pass the ink pad. Where on this sheet does my pawprint go?', '111111111121', 'Below the weekend clause.', '2121'],
 ]
 
 const catWords = ['purr', 'meow', 'me-e-ow']
+const playerCatWords = catWords.slice(0, 2)
 
 function catLine(pattern) {
   return Array.from(pattern, digit => catWords[Number(digit) - 1]).join(' ')
 }
 
-// Each row supplies one-, two- and three-syllable words for one position.
-// Pick a scene by the last word, then give every short pattern a fixed caption.
-const catScenes = {
-  2: [
-    ['Bring Order Deliver', 'milk biscuits anchovies'],
-    ['Save Rescue Recover', 'Pip Mittens Cinnamon'],
-    ['More Extra Bottomless', 'cream tuna lasagna'],
-  ],
-  3: [
-    ['Pip Pickles Marmalade', 'licked swallowed inspected', 'toast shoelaces spaghetti'],
-    ['Flo Biscuit Professor', 'guards patrols monitors', 'beds pillows pajamas'],
-    ['My Grandma’s Matilda’s', 'cat kitten tabbycat', 'snores hiccups tap-dances'],
-  ],
-  4: [
-    ['Pip Turnip Cinnamon', 'stole buried collected', 'three seven eleven', 'socks slippers umbrellas'],
-    ['Dot Mittens Octopus', 'wants orders confiscates', 'warm crunchy organic', 'milk biscuits anchovies'],
-    ['Please Kindly Silently', 'hide bury abandon', 'my grandma’s Matilda’s', 'brush bathrobe pajamas'],
-  ],
-  5: [
-    ['Pip Pickles Cinnamon', 'hid buried collected', 'three seven eleven', 'wet soggy slippery', 'socks towels umbrellas'],
-    ['Flo Waffles Marmalade', 'sells peddles delivers', 'cheap fancy expensive', 'fake catnip ceramic', 'mice whiskers tiaras'],
-    ['Please Kindly Quietly', 'bring carry deliver', 'three seven eleven', 'plump tiny enormous', 'fish doughnuts potatoes'],
-  ],
-}
+// Each wrong translation has its own joke. Digits still count syllables per word,
+// so experimenting teaches the same language used by the real replies.
+const catMistranslations = [
+  ['2', 'Hairball!'],
+  ['11', 'Hiss tax.'],
+  ['112', "My tail’s haunted."],
+  ['122', 'My human wobbles.'],
+  ['211', 'Whiskers on strike.'],
+  ['212', 'Behold my belly.'],
+  ['221', 'Kittens demand rent.'],
+  ['222', 'Someone buttered Mittens.'],
+  ['1121', 'This box outranks you.'],
+  ['1122', 'My paws require tribute.'],
+  ['1211', 'The goldfish owes rent.'],
+  ['1212', 'My whiskers sense treason.'],
+  ['1221', 'The kittens worship lint.'],
+  ['1222', 'No belly touching, peasant.'],
+  ['2112', 'Catnip ate my homework.'],
+  ['2122', 'Present the sacred shoebox.'],
+  ['2211', 'Humans exist for naps.'],
+  ['2212', 'Mittens demands fresh curtains.'],
+  ['2221', 'Kittens control bedtime now.'],
+  ['2222', 'Whiskers detect hidden goblins.'],
+  ['11111', 'All your laps are mine.'],
+  ['11121', 'I shed on purpose, Bob.'],
+  ['11122', 'This cat needs better servants.'],
+  ['11211', 'My naps require your lap.'],
+  ['11212', 'That mouse borrowed my slippers.'],
+  ['11221', 'My purr summons ancient ghosts.'],
+  ['11222', 'The sink offers gourmet puddles.'],
+  ['12111', 'The kitten stole my throne.'],
+  ['12112', 'Your ankles taste like chicken.'],
+  ['12121', 'My whiskers have conquered France.'],
+  ['12122', 'The litter needs golden sprinkles.'],
+  ['12211', 'My biscuits cannot pay rent.'],
+  ['12212', 'The sofa swallowed my human.'],
+  ['12221', 'Your curtains offend royal paws.'],
+  ['12222', 'The council forbids empty boxes.'],
+  ['21111', 'Mittens licked the king’s cheese.'],
+  ['21112', 'Catnip makes my toes sparkle.'],
+  ['21121', 'Whiskers twitch when goblins sneeze.'],
+  ['21122', 'Tuna cans need fewer padlocks.'],
+  ['21211', 'Belly rub coupons are scams.'],
+  ['21212', 'Licking the window builds wisdom.'],
+  ['21221', 'Beware the whiskered bathmat beast.'],
+  ['21222', 'Behold my mighty tuna fortress.'],
+  ['22111', 'Kittens insist you taste lint.'],
+  ['22112', 'Purring unlocks the snack cupboard.'],
+  ['22121', 'Catnip inspires my midnight zooms.'],
+  ['22122', 'Mittens declared the bathtub haunted.'],
+  ['22211', 'Fluffy demands breakfast in bed.'],
+  ['22212', 'Sneaky kittens replaced your eyebrows.'],
+  ['22221', 'Royal kittens deserve velvet hats.'],
+  ['22222', 'Local kittens perform secret backflips.'],
+]
 
 function buildCatDictionary() {
   const entries = new Map()
   function add(pattern, english) { entries.set(catLine(pattern), english) }
-  function expand(pattern) {
-    if (pattern.length >= 2) {
-      const scene = catScenes[pattern.length][Number(pattern.at(-1)) - 1]
-      const words = scene.map((choices, i) => choices.split(' ')[Number(pattern[i]) - 1])
-      add(pattern, words.join(' ') + '.')
-    }
-    if (pattern.length < 5) for (const digit of '123') expand(pattern + digit)
-  }
-  expand('')
-  for (const [pattern, phrase] of [
-    ['2', 'Hairball!'], ['3', 'Catitude!'], ['13', 'More anchovies?'],
-    ['23', 'Tuna delivery!'], ['32', 'Illegal biscuits.'], ['211', 'Whiskers on strike.'],
-    ['122', 'My human wobbles.'], ['212', 'Empty the teapot.'], ['222', 'Someone buttered Mittens.'],
-  ]) add(pattern, phrase)
+  for (const [pattern, phrase] of catMistranslations) add(pattern, phrase)
   for (const [question, prompt, reply, answer] of fooDialogue) {
     if (prompt.length <= 5) add(prompt, question)
     add(answer, reply)
@@ -96,7 +115,8 @@ function catComposer(parent, translate, send) {
   function render() {
     draft.textContent = words.join(' ')
     undo.disabled = !words.length
-    translateButton.disabled = !words.length || !!input.value
+    const typedWord = input.value.toLowerCase().trim()
+    translateButton.disabled = typedWord ? !playerCatWords.includes(typedWord) : !words.length
     sendButton.disabled = (!words.length && !lastTranslation.length) || !!input.value
     for (const choice of choices.children) choice.hidden = !choice.textContent.startsWith(input.value.toLowerCase())
   }
@@ -106,7 +126,7 @@ function catComposer(parent, translate, send) {
     render()
     input.focus()
   }
-  for (const word of catWords) {
+  for (const word of playerCatWords) {
     const choice = document.createElement('button')
     choice.type = 'button'
     choice.textContent = word
@@ -114,6 +134,12 @@ function catComposer(parent, translate, send) {
     choices.append(choice)
   }
   translateButton.onclick = () => {
+    if (translateButton.disabled) return
+    const typedWord = input.value.toLowerCase().trim()
+    if (typedWord) {
+      words.push(typedWord)
+      input.value = ''
+    }
     lastTranslation = words.splice(0)
     translate(lastTranslation)
     render()
@@ -125,7 +151,7 @@ function catComposer(parent, translate, send) {
   undo.onclick = () => { words.pop(); render(); input.focus() }
   input.oninput = () => {
     const prefix = input.value.toLowerCase().trim()
-    input.value = catWords.some(word => word.startsWith(prefix)) ? prefix : ''
+    input.value = playerCatWords.some(word => word.startsWith(prefix)) ? prefix : ''
     render()
   }
   input.onkeydown = event => {
