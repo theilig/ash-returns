@@ -25,7 +25,7 @@ function catLine(pattern) {
 // so experimenting teaches the same language used by the real replies.
 const catMistranslations = [
   ['2', 'Hairball!'],
-  ['11', 'Hiss tax.'],
+  ['11', 'Paw theft.'],
   ['112', "My tail’s haunted."],
   ['122', 'My human wobbles.'],
   ['211', 'Whiskers on strike.'],
